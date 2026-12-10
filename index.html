@@ -81,6 +81,7 @@ background-image:radial-gradient(circle at 20% 0%,rgba(140,30,112,.04),transpare
 .subsection{margin:20px 0 12px;padding-bottom:6px;border-bottom:1px dashed var(--border)}
 .subsection-title{font-size:11px;font-weight:700;color:var(--tmk-prune);text-transform:uppercase;letter-spacing:1.5px}
 .tranche-row{display:grid;grid-template-columns:70px 1fr 1fr;gap:12px;align-items:center;margin-bottom:8px;padding:10px 14px;background:var(--bg-soft);border-radius:var(--radius-sm)}
+.tranche-row .tmi-badge input.taux-tranche{width:44px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.6);color:#fff;font-weight:600;font-size:13px;text-align:right;padding:0}
 .tranche-row .tmi-badge{background:var(--tmk-prune);color:#fff;padding:4px 10px;border-radius:20px;font-weight:600;font-size:13px;text-align:center}
 .tranche-row input{padding:8px 10px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-family:inherit;font-variant-numeric:tabular-nums;background:#fff}
 .tranche-row .label{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:600;margin-bottom:3px;display:block}
@@ -262,22 +263,22 @@ background-image:radial-gradient(circle at 20% 0%,rgba(140,30,112,.04),transpare
               <div></div>
             </div>
             <div class="tranche-row">
-              <div class="tmi-badge">11 %</div>
+              <div class="tmi-badge"><input type="number" id="tauxT2" class="taux-tranche" step="0.01" min="0" max="100" value="11" title="Taux de la tranche, en %"> %</div>
               <div class="form-field"><span class="label">De (auto)</span><input type="number" id="seuil1b" readonly></div>
               <div class="form-field"><span class="label">À</span><input type="number" id="seuil2"></div>
             </div>
             <div class="tranche-row">
-              <div class="tmi-badge">30 %</div>
+              <div class="tmi-badge"><input type="number" id="tauxT3" class="taux-tranche" step="0.01" min="0" max="100" value="30" title="Taux de la tranche, en %"> %</div>
               <div class="form-field"><span class="label">De (auto)</span><input type="number" id="seuil2b" readonly></div>
               <div class="form-field"><span class="label">À</span><input type="number" id="seuil3"></div>
             </div>
             <div class="tranche-row">
-              <div class="tmi-badge">41 %</div>
+              <div class="tmi-badge"><input type="number" id="tauxT4" class="taux-tranche" step="0.01" min="0" max="100" value="41" title="Taux de la tranche, en %"> %</div>
               <div class="form-field"><span class="label">De (auto)</span><input type="number" id="seuil3b" readonly></div>
               <div class="form-field"><span class="label">À</span><input type="number" id="seuil4"></div>
             </div>
             <div class="tranche-row">
-              <div class="tmi-badge">45 %</div>
+              <div class="tmi-badge"><input type="number" id="tauxT5" class="taux-tranche" step="0.01" min="0" max="100" value="45" title="Taux de la tranche, en %"> %</div>
               <div class="form-field"><span class="label">À partir de (auto)</span><input type="number" id="seuil4b" readonly></div>
               <div></div>
             </div>
@@ -981,6 +982,7 @@ document.getElementById('seuil1').value=data.bareme_seuil_0;
 document.getElementById('seuil2').value=data.bareme_seuil_11;
 document.getElementById('seuil3').value=data.bareme_seuil_30;
 document.getElementById('seuil4').value=data.bareme_seuil_41;
+[2,3,4,5].forEach(k=>{const v=data['bareme_taux_tranche_'+k]; if(v!=null) document.getElementById('tauxT'+k).value=v;});
 document.getElementById('decoteSeuilIndiv').value=data.decote_seuil_indiv;
 document.getElementById('decoteForfIndiv').value=data.decote_forfait_indiv;
 document.getElementById('decoteSeuilCouple').value=data.decote_seuil_couple;
@@ -1031,13 +1033,15 @@ const s1=parseInt(document.getElementById('seuil1').value)||0;
 const s2=parseInt(document.getElementById('seuil2').value)||0;
 const s3=parseInt(document.getElementById('seuil3').value)||0;
 const s4=parseInt(document.getElementById('seuil4').value)||0;
-const cst11=s1*0.11;
-const impot_a_s2=(s2-s1)*0.11;
-const cst30=s2*0.30-impot_a_s2;
-const impot_a_s3=impot_a_s2+(s3-s2)*0.30;
-const cst41=s3*0.41-impot_a_s3;
-const impot_a_s4=impot_a_s3+(s4-s3)*0.41;
-const cst45=s4*0.45-impot_a_s4;
+const tx=k=>(parseFloat(document.getElementById('tauxT'+k).value)||0)/100;
+const t2=tx(2), t3=tx(3), t4=tx(4), t5=tx(5);
+const cst11=s1*t2;
+const impot_a_s2=(s2-s1)*t2;
+const cst30=s2*t3-impot_a_s2;
+const impot_a_s3=impot_a_s2+(s3-s2)*t3;
+const cst41=s3*t4-impot_a_s3;
+const impot_a_s4=impot_a_s3+(s4-s3)*t4;
+const cst45=s4*t5-impot_a_s4;
 return {cst11,cst30,cst41,cst45};
 }
 function formatEur(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
@@ -1051,6 +1055,10 @@ bareme_seuil_0:parseInt(document.getElementById('seuil1').value),
 bareme_seuil_11:parseInt(document.getElementById('seuil2').value),
 bareme_seuil_30:parseInt(document.getElementById('seuil3').value),
 bareme_seuil_41:parseInt(document.getElementById('seuil4').value),
+bareme_taux_tranche_2:parseFloat(document.getElementById('tauxT2').value),
+bareme_taux_tranche_3:parseFloat(document.getElementById('tauxT3').value),
+bareme_taux_tranche_4:parseFloat(document.getElementById('tauxT4').value),
+bareme_taux_tranche_5:parseFloat(document.getElementById('tauxT5').value),
 decote_seuil_indiv:parseInt(document.getElementById('decoteSeuilIndiv').value),
 decote_forfait_indiv:parseInt(document.getElementById('decoteForfIndiv').value),
 decote_seuil_couple:parseInt(document.getElementById('decoteSeuilCouple').value),
